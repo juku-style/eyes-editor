@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>塾長's EYES エディター</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #2f6bed;
+      --blue-deep: #2457c9;
+      --blue-light: #d9e4fb;
+      --blue-mist: #eef3fe;
+      --ink: #1a1a1e;
+      --ink-soft: #3c3f45;
+      --pencil: #70747c;
+      --rule: #e6e8ec;
+      --paper: #ffffff;
+      --paper-warm: #f7f8fa;
+      --danger: #e53e3e;
+      --danger-light: #fed7d7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--paper-warm);
+      color: var(--ink);
+      line-height: 1.7;
+      padding-bottom: 60px;
+    }
+    .header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header h1 {
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .header h1 span {
+      color: var(--blue);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* ---- ログインフォーム ---- */
+    .login-section {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 400px;
+      margin: 60px auto;
+      text-align: center;
+    }
+    .login-section h2 {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 1rem;
+      color: var(--ink);
+    }
+    .login-section p {
+      font-size: 13px;
+      color: var(--pencil);
+      margin-bottom: 1.5rem;
+    }
+    .login-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .login-input:focus {
+      border-color: var(--blue);
+    }
+    .login-error {
+      color: var(--danger);
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* ---- ボタン ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .btn-primary:hover { background: var(--blue-deep); }
+    .btn-outline {
+      background: var(--paper);
+      color: var(--ink);
+      border-color: var(--rule);
+    }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-danger {
+      background: var(--paper);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 14px; font-size: 12px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ---- 投稿フォーム ---- */
+    .editor-section {
+      display: none;
+    }
+    .editor-section.active { display: block; }
+
+    .compose-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 20px;
+    }
+    .compose-card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .compose-card h2 span { color: var(--blue); }
+
+    textarea.editor-textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: 14px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      color: var(--ink);
+      background: var(--paper-warm);
+    }
+    textarea.editor-textarea:focus {
+      border-color: var(--blue);
+      background: var(--paper);
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-btn {
+      background: var(--blue-mist);
+      color: var(--blue-deep);
+      border: 1px solid var(--blue-light);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .toolbar-btn:hover { background: var(--blue-light); }
+
+    .compose-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ---- プレビュー ---- */
+    .preview-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 20px;
+    }
+    .preview-card h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--pencil);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .preview-content {
+      border: 1px solid var(--blue-light);
+      border-radius: 8px;
+      padding: 16px;
+      background: var(--blue-mist);
+      font-size: 14.5px;
+      line-height: 2.05;
+      color: var(--ink);
+      min-height: 60px;
+    }
+    .preview-content:empty::after {
+      content: 'ここにプレビューが表示されます';
+      color: var(--pencil);
+      font-style: italic;
+    }
+
+    /* ---- 投稿一覧 ---- */
+    .posts-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .posts-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .post-item {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 1.2rem;
+      position: relative;
+      transition: border-color 0.15s;
+    }
+    .post-item:hover { border-color: var(--blue-light); }
+    .post-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .post-item-date {
+      font-size: 13px;
+      color: var(--pencil);
+      font-weight: 500;
+    }
+    .post-item-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .post-item-content {
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--ink-soft);
+    }
+    .post-item-hidden {
+      opacity: 0.5;
+    }
+    .post-item-hidden::after {
+      content: '非表示';
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--pencil);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--pencil);
+    }
+    .loading-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--pencil);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 999;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ---- 編集モーダル ---- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--paper);
+      border-radius: 14px;
+      padding: 1.6rem;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .modal textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 14px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .logout-btn {
+      background: none;
+      border: none;
+      color: var(--pencil);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 4px 8px;
+    }
+    .logout-btn:hover { color: var(--danger); }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>👀 <span>塾長's EYES</span> エディター</h1>
+    <button class="logout-btn" id="logoutBtn" style="display:none;" onclick="logout()">ログアウト</button>
+  </div>
+</div>
+
+<!-- ログイン画面 -->
+<div id="loginSection" class="login-section">
+  <h2>🔐 ログイン</h2>
+  <p>投稿・編集にはパスワードが必要です。</p>
+  <input type="password" class="login-input" id="passwordInput" placeholder="パスワードを入力" onkeydown="if(event.key==='Enter')doLogin()">
+  <div class="login-error" id="loginError"></div>
+  <button class="btn btn-primary" style="width:100%;" onclick="doLogin()">ログイン</button>
+</div>
+
+<!-- エディター画面 -->
+<div id="editorSection" class="editor-section">
+  <div class="container">
+
+    <!-- 新規投稿 -->
+    <div class="compose-card">
+      <h2><span>✏️</span> 新しい投稿を作成</h2>
+      <textarea class="editor-textarea" id="composeText" placeholder="HTMLで記述できます。&#10;&#10;例：&#10;<b>太字のテキスト</b>&#10;<br>で改行&#10;<a href=&quot;URL&quot;>リンク</a>&#10;&#10;普通のテキストもそのまま表示されます。" oninput="updatePreview()"></textarea>
+      <div class="editor-toolbar">
+        <button class="toolbar-btn" onclick="insertTag('b')" title="太字">B 太字</button>
+        <button class="toolbar-btn" onclick="insertTag('i')" title="斜体">I 斜体</button>
+        <button class="toolbar-btn" onclick="insertTag('u')" title="下線">U 下線</button>
+        <button class="toolbar-btn" onclick="insertBr()" title="改行">&lt;br&gt;</button>
+        <button class="toolbar-btn" onclick="insertLink()" title="リンク">🔗 リンク</button>
+      </div>
+      <div class="compose-actions">
+        <span style="font-size:12px; color:var(--pencil);" id="charCount">0 文字</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="clearCompose()">クリア</button>
+          <button class="btn btn-primary" id="postBtn" onclick="submitPost()">投稿する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- プレビュー -->
+    <div class="preview-card">
+      <h3>👁️ プレビュー</h3>
+      <div class="preview-content" id="previewArea"></div>
+    </div>
+
+    <!-- 投稿一覧 -->
+    <div class="posts-header">
+      <h2>📋 投稿一覧</h2>
+      <button class="btn btn-outline btn-sm" onclick="loadAllPosts()">🔄 更新</button>
+    </div>
+    <div class="post-list" id="postList">
+      <div class="loading-state">読み込み中...</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 編集モーダル -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>📝 投稿を編集</h3>
+    <textarea id="editText"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeEditModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveEdit()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ★★★ GASのウェブアプリURLをここに貼り付けてください ★★★
+  const EYES_GAS_URL = 'https://script.google.com/macros/s/AKfycbz6lz3fUD463IyxzdLe8Rj0VMfO-cjQbc1ZvCrFjG_PUjyXij_ytE2XncnGklEHYsaaGg/exec';
+
+  let currentPassword = '';
+  let allPosts = [];
+  let editingId = null;
+
+  // ---- ログイン ----
+  function doLogin() {
+    const pw = document.getElementById('passwordInput').value.trim();
+    if (!pw) {
+      showLoginError('パスワードを入力してください。');
+      return;
+    }
+    currentPassword = pw;
+    // テスト用にリスト取得を試みる（パスワードはPOSTのみで検証されるため、直接作成テスト）
+    // 簡易的に：パスワードをsessionStorageに保存して画面を切り替え
+    sessionStorage.setItem('eyes_pw', pw);
+    document.getElementById('loginSection').style.display = 'none';
+    document.getElementById('editorSection').classList.add('active');
+    document.getElementById('logoutBtn').style.display = 'block';
+    loadAllPosts();
+  }
+
+  function logout() {
+    sessionStorage.removeItem('eyes_pw');
+    currentPassword = '';
+    document.getElementById('loginSection').style.display = 'block';
+    document.getElementById('editorSection').classList.remove('active');
+    document.getElementById('logoutBtn').style.display = 'none';
+    document.getElementById('passwordInput').value = '';
+  }
+
+  function showLoginError(msg) {
+    const el = document.getElementById('loginError');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  // 起動時にセッション復元
+  (function() {
+    const saved = sessionStorage.getItem('eyes_pw');
+    if (saved) {
+      currentPassword = saved;
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('editorSection').classList.add('active');
+      document.getElementById('logoutBtn').style.display = 'block';
+      loadAllPosts();
+    }
+  })();
+
+  // ---- 投稿一覧読み込み ----
+  async function loadAllPosts() {
+    const container = document.getElementById('postList');
+    container.innerHTML = '<div class="loading-state">読み込み中...</div>';
+    try {
+      const res = await fetch(EYES_GAS_URL + '?action=list');
+      allPosts = await res.json();
+      renderPostList();
+    } catch (e) {
+      container.innerHTML = '<div class="empty-state">読み込みに失敗しました。GAS URLを確認してください。</div>';
+    }
+  }
+
+  function renderPostList() {
+    const container = document.getElementById('postList');
+    if (!allPosts || allPosts.length === 0) {
+      container.innerHTML = '<div class="empty-state">まだ投稿がありません 🌱</div>';
+      return;
+    }
+    container.innerHTML = allPosts.map(p => `
+      <div class="post-item ${p.visible === false || p.visible === 'FALSE' ? 'post-item-hidden' : ''}">
+        <div class="post-item-header">
+          <span class="post-item-date">🕐 ${p.datetime}</span>
+          <div class="post-item-actions">
+            <button class="btn btn-outline btn-sm" onclick="openEditModal('${p.id}')">編集</button>
+            <button class="btn btn-danger btn-sm" onclick="deletePostConfirm('${p.id}')">削除</button>
+          </div>
+        </div>
+        <div class="post-item-content">${p.content}</div>
+      </div>
+    `).join('');
+  }
+
+  // ---- 新規投稿 ----
+  async function submitPost() {
+    const text = document.getElementById('composeText').value.trim();
+    if (!text) {
+      showToast('投稿内容を入力してください');
+      return;
+    }
+    const btn = document.getElementById('postBtn');
+    btn.disabled = true;
+    btn.textContent = '投稿中...';
+
+    try {
+      const res = await fetch(EYES_GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          action: 'create',
+          password: currentPassword,
+          content: text,
+          visible: true
+        })
+      });
+      const data = await res.json();
+      if (data.error) {
+        showToast('エラー: ' + data.error);
+        if (data.error.includes('パスワード')) {
+          logout();
+        }
+      } else {
+        showToast('投稿しました！');
+        document.getElementById('composeText').value = '';
+        document.getElementById('previewArea').innerHTML = '';
+        document.getElementById('charCount').textContent = '0 文字';
+        loadAllPosts();
+      }
+    } catch (e) {
+      showToast('通信エラーが発生しました');
+    }
+    btn.disabled = false;
+    btn.textContent = '投稿する';
+  }
+
+  // ---- プレビュー ----
+  function updatePreview() {
+    const text = document.getElementById('composeText').value;
+    document.getElementById('previewArea').innerHTML = text;
+    document.getElementById('charCount').textContent = text.length + ' 文字';
+  }
+
+  // ---- ツールバー ----
+  function insertTag(tag) {
+    const ta = document.getElementById('composeText');
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const selected = ta.value.substring(start, end);
+    const before = ta.value.substring(0, start);
+    const after = ta.value.substring(end);
+    ta.value = before + '<' + tag + '>' + selected + '</' + tag + '>' + after;
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = start + tag.length + 2 + selected.length + tag.length + 3;
+    updatePreview();
+  }
+
+  function insertBr() {
+    const ta = document.getElementById('composeText');
+    const pos = ta.selectionStart;
+    ta.value = ta.value.substring(0, pos) + '<br>' + ta.value.substring(pos);
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = pos + 4;
+    updatePreview();
+  }
+
+  function insertLink() {
+    const url = prompt('URLを入力してください:', 'https://');
+    if (!url) return;
+    const text = prompt('表示テキストを入力してください:', 'リンク');
+    if (!text) return;
+    const ta = document.getElementById('composeText');
+    const pos = ta.selectionStart;
+    const linkHtml = '<a href="' + url + '" target="_blank">' + text + '</a>';
+    ta.value = ta.value.substring(0, pos) + linkHtml + ta.value.substring(pos);
+    ta.focus();
+    updatePreview();
+  }
+
+  function clearCompose() {
+    document.getElementById('composeText').value = '';
+    document.getElementById('previewArea').innerHTML = '';
+    document.getElementById('charCount').textContent = '0 文字';
+  }
+
+  // ---- 編集モーダル ----
+  function openEditModal(id) {
+    const post = allPosts.find(p => p.id === id);
+    if (!post) return;
+    editingId = id;
+    document.getElementById('editText').value = post.content;
+    document.getElementById('editModal').classList.add('active');
+  }
+
+  function closeEditModal() {
+    editingId = null;
+    document.getElementById('editModal').classList.remove('active');
+  }
+
+  async function saveEdit() {
+    if (!editingId) return;
+    const content = document.getElementById('editText').value.trim();
+    try {
+      const res = await fetch(EYES_GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          action: 'update',
+          password: currentPassword,
+          id: editingId,
+          content: content
+        })
+      });
+      const data = await res.json();
+      if (data.error) {
+        showToast('エラー: ' + data.error);
+      } else {
+        showToast('更新しました');
+        closeEditModal();
+        loadAllPosts();
+      }
+    } catch (e) {
+      showToast('通信エラーが発生しました');
+    }
+  }
+
+  // ---- 削除 ----
+  async function deletePostConfirm(id) {
+    if (!confirm('この投稿を削除しますか？')) return;
+    try {
+      const res = await fetch(EYES_GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          action: 'delete',
+          password: currentPassword,
+          id: id
+        })
+      });
+      const data = await res.json();
+      if (data.error) {
+        showToast('エラー: ' + data.error);
+      } else {
+        showToast('削除しました');
+        loadAllPosts();
+      }
+    } catch (e) {
+      showToast('通信エラーが発生しました');
+    }
+  }
+
+  // ---- トースト ----
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
